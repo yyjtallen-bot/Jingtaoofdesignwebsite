@@ -214,9 +214,9 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     touch-action: pan-y;
     outline: none;
   }
+  /* 不画焦点框：选中由中间那本书放大来表示 */
   .shelf-3d:focus-visible {
-    outline: 1px dashed var(--accent);
-    outline-offset: -8px;
+    outline: none;
   }
   .stage {
     position: absolute;

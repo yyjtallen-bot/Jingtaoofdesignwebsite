@@ -551,7 +551,7 @@ button.wk-chip {
   inset: 0;
 }
 .is-ph .wkv-play,
-.is-ph figcaption {
+.wk .is-ph figcaption {
   color: var(--muted);
 }
 
@@ -1188,14 +1188,14 @@ button.wk-chip {
 .wkt-faces .t-label {
   grid-column: 1 / -1;
 }
-.face {
+.wkt-face {
   position: relative;
   width: 40px;
   height: 40px;
   border: 1px solid var(--accent);
   border-radius: 50%;
 }
-.face::before {
+.wkt-face::before {
   /* 眼睛 */
   content: '';
   position: absolute;
@@ -1207,12 +1207,12 @@ button.wk-chip {
   background: var(--accent);
   box-shadow: 11px 0 0 var(--accent);
 }
-.face.f1::before {
+.wkt-face.f1::before {
   height: 1.5px;
   border-radius: 0;
 }
-.face.f2::after,
-.face.f3::after {
+.wkt-face.f2::after,
+.wkt-face.f3::after {
   /* 嘴 */
   content: '';
   position: absolute;
@@ -1223,7 +1223,7 @@ button.wk-chip {
   border-bottom: 1.5px solid var(--accent);
   border-radius: 0 0 50% 50%;
 }
-.face.f3::after {
+.wkt-face.f3::after {
   height: 6px;
   border: 1.5px solid var(--accent);
   border-radius: 50%;
