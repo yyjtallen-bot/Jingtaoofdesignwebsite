@@ -179,7 +179,9 @@ export function initSheet(shelf: HTMLElement, sheet: HTMLElement) {
       // 纸里的内容先淡掉（缩小的是一张干净的纸，不会露出错位的子页画面）；
       // 落到书上的最后一段，纸再淡出，露出下面的封面，不会“啪”地跳变。
       sheet.animate([{ opacity: 1 }, { opacity: 0, offset: SHEET.closeContentFade }, { opacity: 0 }], opts);
-      frame.animate([{ opacity: 1 }, { opacity: 1, offset: SHEET.closePaperFade }, { opacity: 0 }], {
+      // 纸用 0.999 而不是 1（肉眼看不出差别）：纸完全不透明时，Chrome 会停止准备被它盖住的书，
+      // 纸缩回时书来不及当场画出，两侧会闪出细竖线。看子页时纸仍是 100%，只在收回时这样，不多费力。
+      frame.animate([{ opacity: 0.999 }, { opacity: 0.999, offset: SHEET.closePaperFade }, { opacity: 0 }], {
         ...opts,
         easing: 'ease-in',
       });
