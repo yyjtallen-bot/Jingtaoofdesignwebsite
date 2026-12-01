@@ -1,0 +1,81 @@
+---
+// 11 门店视觉 · 全景 + 触点：一张宽幅全景，可拖动对比改造前后；下面按 门头 / 导视 / 陈列 / 物料 分组
+// 素材：改造前、改造后（都有才显示对比，否则显示封面）；更多图片的说明写触点名称
+import Img from '@/components/Img.astro';
+import type { CategoryWithCases } from '@/lib/cases';
+import WorkMeta from './WorkMeta.astro';
+import { phNo } from './util';
+
+interface Props {
+  category: CategoryWithCases;
+}
+const { category: c } = Astro.props;
+const phPoints = ['门头', '导视', '陈列', '物料'];
+---
+
+<div class="wk wk-pano">
+  {
+    c.cases.length
+      ? c.cases.map((entry) => {
+          const d = entry.data;
+          const compare = d.before && d.after;
+          const points = d.gallery ?? [];
+          return (
+            <article class="wkr-row">
+              {compare ? (
+                <div class="wkr-compare" data-wk-compare style="--pos:50%">
+                  <Img src={d.after!} alt={`${d.title} 改造后`} class="wkr-after" widths={[900, 1600]} sizes="92vw" />
+                  <Img src={d.before!} alt={`${d.title} 改造前`} class="wkr-before" widths={[900, 1600]} sizes="92vw" />
+                  <span class="wkr-handle" aria-hidden="true" />
+                  <span class="wk-chip wkr-l">改造前</span>
+                  <span class="wk-chip wkr-r">改造后</span>
+                  <input type="range" min="0" max="100" value="50" aria-label="拖动对比改造前后" />
+                </div>
+              ) : (
+                d.cover && (
+                  <div class="wkr-wide" data-zoomable>
+                    <Img src={d.cover} alt={d.title} widths={[900, 1600]} sizes="92vw" />
+                  </div>
+                )
+              )}
+              <div class="wkr-foot">
+                <WorkMeta entry={entry} />
+                {points.length > 0 && (
+                  <div class="wkr-points" data-zoomable>
+                    {points.map((p) => (
+                      <figure>
+                        <Img src={p.src} alt={p.caption ?? d.title} widths={[300, 600]} sizes="180px" />
+                        {p.caption && <figcaption class="t-label">{p.caption}</figcaption>}
+                      </figure>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </article>
+          );
+        })
+      : [0].map((i) => (
+          <article class="wkr-row is-ph">
+            <div class="wkr-compare wkr-ph" data-wk-compare style="--pos:50%">
+              <span class="wkr-after wk-dots" />
+              <span class="wkr-before" />
+              <span class="wkr-handle" aria-hidden="true" />
+              <span class="wk-chip wkr-l">改造前</span>
+              <span class="wk-chip wkr-r">改造后</span>
+              <input type="range" min="0" max="100" value="50" aria-label="拖动对比改造前后" />
+            </div>
+            <div class="wkr-foot">
+              <WorkMeta no={phNo(c.no, i)} />
+              <div class="wkr-points" aria-hidden="true">
+                {phPoints.map((p) => (
+                  <figure>
+                    <span class="wk-dots" />
+                    <figcaption class="t-label">{p}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </article>
+        ))
+  }
+</div>

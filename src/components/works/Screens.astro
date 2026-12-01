@@ -1,0 +1,47 @@
+---
+// 01 APP 界面 · 屏幕长廊：每个案例一行，左边文字，右边一排手机界面（可左右滑）
+import Img from '@/components/Img.astro';
+import type { CategoryWithCases } from '@/lib/cases';
+import WorkMeta from './WorkMeta.astro';
+import { phNo, shots } from './util';
+
+interface Props {
+  category: CategoryWithCases;
+}
+const { category: c } = Astro.props;
+---
+
+<div class="wk wk-screens">
+  {
+    c.cases.length
+      ? c.cases.map((entry) => (
+          <article class="wks-row">
+            <WorkMeta entry={entry} />
+            <div class="wks-strip" data-zoomable>
+              {shots(entry).map((s) => (
+                <figure class="wk-phone">
+                  <Img src={s.src} alt={s.caption ?? entry.data.title} widths={[260, 520]} sizes="200px" />
+                  {s.caption && <figcaption class="sr-only">{s.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          </article>
+        ))
+      : [0, 1].map((i) => (
+          <article class="wks-row is-ph">
+            <WorkMeta no={phNo(c.no, i)} />
+            <div class="wks-strip">
+              {[0, 1, 2, 3].map((k) => (
+                <div class="wk-phone">
+                  <div class="wk-screen-ph" data-v={k % 3}>
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </article>
+        ))
+  }
+</div>

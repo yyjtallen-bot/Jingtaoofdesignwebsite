@@ -1,0 +1,77 @@
+---
+// 02 网页设计 · 浏览器窗口：长截图装在浏览器框里，鼠标移上去自动往下滚；右下角压一台手机看响应式
+// 图片：更多图片第 1 张 = 电脑长截图（没有就用封面），第 2 张 = 手机截图（可不传）
+import Img from '@/components/Img.astro';
+import type { CategoryWithCases } from '@/lib/cases';
+import WorkMeta from './WorkMeta.astro';
+import { phNo, shots } from './util';
+
+interface Props {
+  category: CategoryWithCases;
+}
+const { category: c } = Astro.props;
+---
+
+<div class="wk wk-browser">
+  {
+    c.cases.length
+      ? c.cases.map((entry) => {
+          const [desk, phone] = shots(entry);
+          return (
+            <article class="wkb-row">
+              <div class="wkb-stage">
+                <div class="wkb-win">
+                  <div class="wkb-bar" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <span />
+                  </div>
+                  <div class="wkb-view">
+                    {desk && <Img src={desk.src} alt={entry.data.title} class="wkb-shot" widths={[800, 1400]} sizes="(max-width: 767px) 90vw, 60vw" />}
+                  </div>
+                </div>
+                {phone && (
+                  <div class="wkb-phone wk-phone">
+                    <Img src={phone.src} alt={`${entry.data.title} 手机版`} widths={[260, 520]} sizes="160px" />
+                  </div>
+                )}
+              </div>
+              <WorkMeta entry={entry} />
+            </article>
+          );
+        })
+      : [0].map((i) => (
+          <article class="wkb-row is-ph">
+            <div class="wkb-stage">
+              <div class="wkb-win">
+                <div class="wkb-bar" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <span />
+                </div>
+                <div class="wkb-view wkb-view-ph">
+                  <b class="wk-dots" />
+                  <p>
+                    <i />
+                    <i />
+                    <i />
+                  </p>
+                  <i class="wk-bar" />
+                  <i class="wk-bar short" />
+                </div>
+              </div>
+              <div class="wkb-phone wk-phone">
+                <div class="wk-screen-ph" data-v="0">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </div>
+            </div>
+            <WorkMeta no={phNo(c.no, i)} />
+          </article>
+        ))
+  }
+</div>

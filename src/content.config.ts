@@ -42,6 +42,30 @@ const cases = defineCollection({
       order: z.number().optional(),
       /** 草稿：只在本地开发时显示，不会发布 */
       draft: z.boolean().default(false),
+
+      // ── 展示素材：不同分类的作品区会用到其中几项，都可以不填（见 src/components/works/） ──
+      /**
+       * 更多图片（按顺序），每张可写一句说明：
+       * APP / 小程序 = 关键界面截图；网页 = 第 1 张长截图 + 第 2 张手机截图；
+       * 后台 = 各模块截图（说明写模块名，会变成切换按钮）；包装 = 各角度（说明写「刀版」的那张当刀版图）；
+       * 名片与物料 = 名片正面、反面；门店 = 各触点（说明写门头 / 导视 / 陈列 / 物料）；IP = 角色三视图、表情
+       */
+      gallery: z.array(z.object({ src: image(), caption: z.string().optional() })).optional(),
+      /** 视频（交互动效、短视频与 IP）：public/videos/ 里的 mp4，或 B 站等外部链接 */
+      video: z.string().optional(),
+      /** 小程序码（小程序） */
+      qr: image().optional(),
+      /** 标志，透明底（Logo/VI） */
+      logo: image().optional(),
+      /** 标准色，色号如 #2A3C57（Logo/VI） */
+      colors: z.array(z.string()).optional(),
+      /** 规格与工艺，如 90×54mm、特种纸、烫金（名片与物料） */
+      specs: z.array(z.string()).optional(),
+      /** 棚拍背景色，色号（包装设计） */
+      backdrop: z.string().optional(),
+      /** 改造前 / 改造后（门店视觉，可拖动对比） */
+      before: image().optional(),
+      after: image().optional(),
     }),
 });
 

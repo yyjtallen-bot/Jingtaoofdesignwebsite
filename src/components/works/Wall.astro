@@ -1,0 +1,43 @@
+---
+// 07 海报 · 展墙：像展厅一样挂成一排，高度统一、上下略错落；点开全屏看，左右切换
+import Img from '@/components/Img.astro';
+import { caseUrl, type CategoryWithCases } from '@/lib/cases';
+import { phNo } from './util';
+
+interface Props {
+  category: CategoryWithCases;
+}
+const { category: c } = Astro.props;
+---
+
+<div class="wk wk-wall">
+  <div class="wkw-rail" data-zoomable>
+    {
+      c.cases.length
+        ? c.cases.map((entry) => (
+            <figure class="wkw-poster">
+              {entry.data.cover ? (
+                <Img src={entry.data.cover} alt={entry.data.title} widths={[400, 800, 1200]} sizes="(max-width: 767px) 60vw, 22vw" />
+              ) : (
+                <span class="wkw-blank" />
+              )}
+              <figcaption>
+                <a href={caseUrl(entry)}>{entry.data.title}</a>
+                <span class="t-mono">{entry.data.year}</span>
+              </figcaption>
+            </figure>
+          ))
+        : [0, 1, 2, 3, 4].map((i) => (
+            <figure class="wkw-poster is-ph" aria-hidden="true">
+              <span class="wkw-blank" data-v={i % 3}>
+                <i />
+                <b class="wk-dots" />
+              </span>
+              <figcaption>
+                <span class="wk-no t-mono">{phNo(c.no, i)}</span>
+              </figcaption>
+            </figure>
+          ))
+    }
+  </div>
+</div>

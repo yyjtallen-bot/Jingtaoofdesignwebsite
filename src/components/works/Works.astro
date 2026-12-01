@@ -1,0 +1,95 @@
+---
+// 分类子页的作品区：按分类换成最适合这种作品的展示方式（每种一个组件，样式在 src/styles/works.css）。
+// 分类还没有案例时，显示同样布局的空骨架，让客户知道这里会放什么。
+// 新加的分类没有专属布局时，用通用的卡片网格。
+import CaseCard from '@/components/sheet/CaseCard.astro';
+import type { CategoryWithCases } from '@/lib/cases';
+import Browser from './Browser.astro';
+import Dashboard from './Dashboard.astro';
+import FlatLay from './FlatLay.astro';
+import Masonry from './Masonry.astro';
+import Mini from './Mini.astro';
+import Motion from './Motion.astro';
+import Pack from './Pack.astro';
+import Panorama from './Panorama.astro';
+import Plates from './Plates.astro';
+import Reel from './Reel.astro';
+import Screens from './Screens.astro';
+import Wall from './Wall.astro';
+
+interface Props {
+  category: CategoryWithCases;
+}
+const { category: c } = Astro.props;
+
+const layouts = {
+  app: Screens,
+  web: Browser,
+  miniapp: Mini,
+  admin: Dashboard,
+  motion: Motion,
+  identity: Plates,
+  poster: Wall,
+  print: FlatLay,
+  packaging: Pack,
+  illustration: Masonry,
+  retail: Panorama,
+  ip: Reel,
+} as Record<string, typeof Screens>;
+const Layout = layouts[c.id];
+---
+
+{
+  Layout ? (
+    <Layout category={c} />
+  ) : c.cases.length ? (
+    <ul class="cs-grid">
+      {c.cases.map((entry) => (
+        <CaseCard entry={entry} />
+      ))}
+    </ul>
+  ) : null
+}
+
+<script>
+  // 作品区的交互（事件委托：首页浮层是克隆出来的内容，也能直接生效）
+  const hoverable = matchMedia('(hover: hover)');
+  const playBox = (t: EventTarget | null) => (t as Element | null)?.closest?.<HTMLElement>('[data-wk-play]');
+
+  // 视频：鼠标移上去播放、移开暂停；手机上点一下播放 / 暂停
+  document.addEventListener('pointerover', (e) => {
+    if (!hoverable.matches) return;
+    const v = playBox(e.target)?.querySelector('video');
+    if (v?.paused) v.play().catch(() => {});
+  });
+  document.addEventListener('pointerout', (e) => {
+    const box = playBox(e.target);
+    if (!box || box.contains(e.relatedTarget as Node | null)) return;
+    box.querySelector('video')?.pause();
+  });
+  document.addEventListener('click', (e) => {
+    if (hoverable.matches) return;
+    const box = playBox(e.target);
+    const v = box?.querySelector('video');
+    if (!v) return;
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+  });
+
+  // 门店：拖动对比改造前后
+  document.addEventListener('input', (e) => {
+    const r = e.target as HTMLInputElement;
+    if (!r.matches?.('[data-wk-compare] input')) return;
+    r.closest<HTMLElement>('[data-wk-compare]')!.style.setProperty('--pos', `${r.value}%`);
+  });
+
+  // 后台：模块切换
+  document.addEventListener('click', (e) => {
+    const t = (e.target as Element | null)?.closest?.<HTMLElement>('[data-wk-tab]');
+    if (!t) return;
+    const box = t.closest('[data-wk-tabs]');
+    if (!box) return;
+    box.querySelectorAll('[data-wk-tab]').forEach((b) => b.setAttribute('aria-selected', String(b === t)));
+    box.querySelectorAll<HTMLElement>('[data-wk-panel]').forEach((p) => (p.hidden = p.dataset.wkPanel !== t.dataset.wkTab));
+  });
+</script>

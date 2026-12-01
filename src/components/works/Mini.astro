@@ -1,0 +1,64 @@
+---
+// 03 小程序 · 扫码即用：三列手机卡，顶部有小程序的胶囊按钮；每张卡下面放小程序码，客户可以直接扫码体验
+// 图片：更多图片第 1 张（没有就用封面）放进手机；小程序码单独上传
+import Img from '@/components/Img.astro';
+import type { CategoryWithCases } from '@/lib/cases';
+import WorkMeta from './WorkMeta.astro';
+import { phNo, shots } from './util';
+
+interface Props {
+  category: CategoryWithCases;
+}
+const { category: c } = Astro.props;
+---
+
+<div class="wk wk-mini">
+  {
+    c.cases.length
+      ? c.cases.map((entry) => {
+          const [screen] = shots(entry);
+          return (
+            <article class="wkm-card">
+              <div class="wk-phone wkm-phone" data-zoomable>
+                {screen && <Img src={screen.src} alt={entry.data.title} widths={[260, 520]} sizes="220px" />}
+                <span class="wkm-capsule" aria-hidden="true">
+                  <b>···</b>
+                  <i />
+                </span>
+              </div>
+              <div class="wkm-foot">
+                <WorkMeta entry={entry} compact />
+                {entry.data.qr && (
+                  <figure class="wkm-qr">
+                    <Img src={entry.data.qr} alt={`${entry.data.title} 小程序码`} widths={[160]} sizes="72px" />
+                    <figcaption class="t-label">扫码体验</figcaption>
+                  </figure>
+                )}
+              </div>
+            </article>
+          );
+        })
+      : [0, 1, 2].map((i) => (
+          <article class="wkm-card is-ph">
+            <div class="wk-phone wkm-phone">
+              <div class="wk-screen-ph" data-v={i}>
+                <i />
+                <i />
+                <i />
+              </div>
+              <span class="wkm-capsule" aria-hidden="true">
+                <b>···</b>
+                <i />
+              </span>
+            </div>
+            <div class="wkm-foot">
+              <WorkMeta no={phNo(c.no, i)} compact />
+              <figure class="wkm-qr">
+                <span class="wkm-qr-ph" aria-hidden="true" />
+                <figcaption class="t-label">扫码体验</figcaption>
+              </figure>
+            </div>
+          </article>
+        ))
+  }
+</div>

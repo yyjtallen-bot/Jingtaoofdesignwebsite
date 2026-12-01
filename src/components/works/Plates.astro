@@ -1,0 +1,93 @@
+---
+// 06 Logo/VI · 标志板：大浅底板放正形标志；旁边依次是反白（深底板）、标准色、应用、制图（标志叠辅助线）
+// 素材：标志（透明底，没有就用封面）、标准色色号；应用图 = 更多图片第 1 张
+import Img from '@/components/Img.astro';
+import type { CategoryWithCases } from '@/lib/cases';
+import WorkMeta from './WorkMeta.astro';
+import { phNo } from './util';
+
+interface Props {
+  category: CategoryWithCases;
+}
+const { category: c } = Astro.props;
+const okColor = (s: string) => /^#?[0-9a-f]{3,8}$/i.test(s.trim()) || /^(rgb|hsl|oklch)\(/i.test(s.trim());
+const norm = (s: string) => (s.trim().startsWith('#') || /\(/.test(s) ? s.trim() : `#${s.trim()}`);
+---
+
+<div class="wk wk-plates">
+  {
+    c.cases.length
+      ? c.cases.map((entry) => {
+          const d = entry.data;
+          const mark = d.logo ?? d.cover;
+          const colors = (d.colors ?? []).filter(okColor).map(norm);
+          const app = d.gallery?.[0];
+          return (
+            <article class="wkp-row">
+              <div class="wkp-board" data-zoomable>
+                <figure class="wkp-plate wkp-main">
+                  {mark && <Img src={mark} alt={`${d.title} 标志`} widths={[480, 960]} sizes="(max-width: 767px) 80vw, 34vw" />}
+                  <figcaption class="t-label">正形</figcaption>
+                </figure>
+                <figure class="wkp-plate wkp-dark">
+                  {mark && <Img src={mark} alt={`${d.title} 标志反白`} class="wkp-invert" widths={[320]} sizes="160px" />}
+                  <figcaption class="t-label">反白</figcaption>
+                </figure>
+                <figure class="wkp-plate wkp-colors">
+                  <div class="wkp-swatches">
+                    {colors.length ? (
+                      colors.map((col) => <span style={`--sw:${col}`} title={col.toUpperCase()} />)
+                    ) : (
+                      <span class="is-empty" />
+                    )}
+                  </div>
+                  <figcaption class="t-label">标准色</figcaption>
+                </figure>
+                <figure class="wkp-plate wkp-app">
+                  {app ? <Img src={app.src} alt={app.caption ?? `${d.title} 应用`} widths={[320, 640]} sizes="180px" /> : <span class="wkp-card" />}
+                  <figcaption class="t-label">{app?.caption || '应用'}</figcaption>
+                </figure>
+                <figure class="wkp-plate wkp-grid">
+                  <i class="wkp-guides" aria-hidden="true" />
+                  {mark && <Img src={mark} alt="" widths={[320]} sizes="160px" />}
+                  <figcaption class="t-label">制图</figcaption>
+                </figure>
+              </div>
+              <WorkMeta entry={entry} />
+            </article>
+          );
+        })
+      : [0].map((i) => (
+          <article class="wkp-row is-ph">
+            <div class="wkp-board" aria-hidden="true">
+              <figure class="wkp-plate wkp-main">
+                <span class="wkp-mark" />
+                <figcaption class="t-label">正形</figcaption>
+              </figure>
+              <figure class="wkp-plate wkp-dark">
+                <span class="wkp-mark" />
+                <figcaption class="t-label">反白</figcaption>
+              </figure>
+              <figure class="wkp-plate wkp-colors">
+                <div class="wkp-swatches">
+                  <span class="ph1" />
+                  <span class="ph2" />
+                  <span class="ph3" />
+                </div>
+                <figcaption class="t-label">标准色</figcaption>
+              </figure>
+              <figure class="wkp-plate wkp-app">
+                <span class="wkp-card" />
+                <figcaption class="t-label">应用</figcaption>
+              </figure>
+              <figure class="wkp-plate wkp-grid">
+                <i class="wkp-guides" />
+                <span class="wkp-mark" />
+                <figcaption class="t-label">制图</figcaption>
+              </figure>
+            </div>
+            <WorkMeta no={phNo(c.no, i)} />
+          </article>
+        ))
+  }
+</div>

@@ -93,6 +93,67 @@ collections:
         label: 草稿（打开时不会发布到网站）
         widget: boolean
         default: true
+      # ── 展示素材：每个分类的作品区只用其中几项，用不到的空着就行 ──
+      - name: gallery
+        label: 更多图片（按顺序，每张可写说明）
+        hint: APP / 小程序：关键界面截图；网页：第 1 张长截图 + 第 2 张手机截图；后台：各模块截图（说明写模块名）；包装：各角度（说明写「刀版」的当刀版图）；名片与物料：名片正面、反面；门店：各触点（说明写 门头 / 导视 / 陈列 / 物料）；IP：角色三视图、表情
+        label_singular: 图片
+        widget: list
+        required: false
+        summary: "{{caption}}"
+        fields:
+          - name: src
+            label: 图片
+            widget: image
+          - name: caption
+            label: 说明
+            widget: string
+            required: false
+      - name: video
+        label: 视频（交互动效、短视频与 IP 用）
+        hint: 上传 mp4（建议 10MB 以内、静音循环的短片）；长视频建议传到 B 站等平台，这里填链接
+        widget: file
+        required: false
+        media_folder: /public/videos
+        public_folder: /videos
+      - name: qr
+        label: 小程序码（小程序用）
+        widget: image
+        required: false
+      - name: logo
+        label: 标志（Logo/VI 用，透明底 PNG 或 SVG）
+        widget: image
+        required: false
+      - name: colors
+        label: 标准色（Logo/VI 用，色号如 #2A3C57）
+        label_singular: 色号
+        widget: list
+        required: false
+        field:
+          name: color
+          label: 色号
+          widget: string
+      - name: specs
+        label: 规格与工艺（名片与物料用，如 90×54mm、特种纸、烫金）
+        label_singular: 一项
+        widget: list
+        required: false
+        field:
+          name: spec
+          label: 规格
+          widget: string
+      - name: backdrop
+        label: 棚拍背景色（包装设计用，色号如 #D4C5A7）
+        widget: string
+        required: false
+      - name: before
+        label: 改造前（门店视觉用，和「改造后」一起可拖动对比）
+        widget: image
+        required: false
+      - name: after
+        label: 改造后（门店视觉用）
+        widget: image
+        required: false
       - name: body
         label: 正文（用「标题 2」分节，每节会自动排版）
         widget: markdown

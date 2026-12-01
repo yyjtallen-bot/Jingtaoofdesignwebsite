@@ -1,0 +1,1329 @@
+/* ==========================================================
+   分类子页的作品区：每个分类一种陈列方式（组件在 src/components/works/）
+   .is-ph = 还没有作品时的空骨架（虚线框 + 网点，和全站的半调语言一致）
+   ========================================================== */
+
+.cs-skeleton {
+  grid-column: 1 / -1;
+  /* 不让横向滑动的一排（海报墙、手机长廊）把整页撑宽 */
+  min-width: 0;
+  margin-top: var(--sp-6);
+}
+.wk {
+  min-width: 0;
+}
+.wk img {
+  display: block;
+}
+.wk figure {
+  margin: 0;
+}
+.wk-dots {
+  display: block;
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--ink) 24%, transparent) 0 30%, transparent 35%);
+  background-size: 7px 7px;
+}
+.wk-bar {
+  display: block;
+  width: 100%;
+  height: 6px;
+  background: var(--rule-soft);
+}
+.wk-bar.short {
+  width: 58%;
+}
+.wk-no {
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.wk-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid var(--rule-soft);
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: var(--fs-label);
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+button.wk-chip {
+  cursor: pointer;
+  transition:
+    color var(--dur-s) var(--ease-out),
+    border-color var(--dur-s) var(--ease-out);
+}
+.wk-chip[aria-selected='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 一个案例的文字 */
+.wk-meta {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.wk-meta.is-ph {
+  gap: 12px;
+  max-width: 220px;
+}
+.wk-label {
+  display: flex;
+  gap: 16px;
+  color: var(--muted);
+}
+.wk-title {
+  font-size: var(--fs-h4);
+  line-height: 1.3;
+}
+.wk-title a,
+.wk figcaption a {
+  transition: color var(--dur-s) var(--ease-out);
+}
+.wk-title a:hover,
+.wk figcaption a:hover {
+  color: var(--accent);
+}
+.wk-sum {
+  max-width: 22em;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.wk-more {
+  margin-top: 4px;
+  color: var(--accent);
+}
+.wk-meta.compact {
+  gap: 6px;
+}
+.wk-meta.compact .wk-title {
+  font-size: var(--fs-base);
+}
+
+/* ── 手机框（APP、网页、小程序共用） ── */
+.wk-phone {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(150px, 13vw, 200px);
+  aspect-ratio: 9 / 19.5;
+  padding: 7px;
+  border: 1px solid var(--rule);
+  border-radius: 26px;
+  background: var(--sheet);
+}
+.wk-phone::before {
+  /* 灵动岛 */
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 13px;
+  left: 50%;
+  width: 30%;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--rule);
+  transform: translateX(-50%);
+}
+.wk-phone img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 19px;
+}
+.wk-screen-ph {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 30px 10px 10px;
+  border-radius: 19px;
+  background: color-mix(in oklab, var(--ink) 4%, transparent);
+}
+.wk-screen-ph i {
+  display: block;
+  height: 6px;
+  background: var(--rule-soft);
+}
+.wk-screen-ph i:nth-child(1) {
+  height: 34%;
+  outline: 1px solid var(--rule-soft);
+  background: transparent radial-gradient(circle, var(--rule) 0 26%, transparent 30%) 0 0 / 6px 6px;
+}
+.wk-screen-ph i:nth-child(2) {
+  width: 80%;
+}
+.wk-screen-ph i:nth-child(3) {
+  width: 55%;
+}
+.wk-screen-ph[data-v='1'] i:nth-child(1) {
+  height: 20%;
+}
+.wk-screen-ph[data-v='2'] i:nth-child(1) {
+  height: 56%;
+}
+
+/* ── 01 APP 界面 · 屏幕长廊 ── */
+.wk-screens {
+  display: grid;
+  gap: var(--sp-8);
+}
+.wks-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 22%) minmax(0, 1fr);
+  gap: var(--sp-6);
+  align-items: center;
+}
+.wks-strip {
+  display: flex;
+  gap: var(--sp-4);
+  overflow-x: auto;
+  padding-bottom: 12px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.wks-strip > * {
+  scroll-snap-align: start;
+}
+
+/* ── 02 网页设计 · 浏览器窗口 ── */
+.wk-browser {
+  display: grid;
+  gap: var(--sp-9);
+}
+.wkb-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 24%);
+  gap: var(--sp-7);
+  align-items: end;
+}
+.wkb-row:nth-child(even) {
+  grid-template-columns: minmax(180px, 24%) minmax(0, 1fr);
+}
+.wkb-row:nth-child(even) .wkb-stage {
+  order: 2;
+}
+.wkb-stage {
+  position: relative;
+  padding: 0 9% var(--sp-6) 0;
+}
+.wkb-win {
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+}
+.wkb-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.wkb-bar i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+}
+.wkb-bar span {
+  flex: 0 1 46%;
+  height: 12px;
+  margin-left: 12px;
+  background: var(--rule-soft);
+}
+.wkb-view {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+/* 鼠标移上去：长截图自己往下滚到底 */
+.wkb-shot {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: object-position 7s linear;
+}
+.wkb-stage:hover .wkb-shot {
+  object-position: bottom;
+}
+.wkb-phone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: clamp(110px, 10vw, 150px);
+}
+.wkb-view-ph {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: color-mix(in oklab, var(--ink) 3%, transparent);
+}
+.wkb-view-ph b {
+  flex: 0 0 42%;
+  outline: 1px solid var(--rule-soft);
+}
+.wkb-view-ph p {
+  display: flex;
+  flex: 0 0 22%;
+  gap: 12px;
+  margin: 0;
+}
+.wkb-view-ph p i {
+  flex: 1;
+  outline: 1px solid var(--rule-soft);
+}
+
+/* ── 03 小程序 · 扫码即用 ── */
+.wk-mini {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--sp-7) var(--sp-6);
+}
+.wkm-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-4);
+}
+.wkm-phone {
+  width: min(100%, 230px);
+}
+/* 小程序右上角的胶囊按钮（··· | ◎） */
+.wkm-capsule {
+  position: absolute;
+  z-index: 2;
+  top: 36px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--rule-soft);
+  border-radius: 11px;
+  background: color-mix(in oklab, var(--sheet) 90%, transparent);
+}
+.wkm-capsule b {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 1px;
+  color: var(--ink);
+}
+.wkm-capsule i {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ink) 0 1.6px, transparent 2.2px);
+}
+.wkm-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  width: min(100%, 230px);
+}
+.wkm-qr {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+.wkm-qr img,
+.wkm-qr-ph {
+  width: 64px;
+  height: 64px;
+}
+.wkm-qr-ph {
+  position: relative;
+  display: block;
+  border: 1px solid var(--rule);
+  background: radial-gradient(circle, var(--rule) 0 30%, transparent 34%) 0 0 / 6px 6px;
+}
+.wkm-qr-ph::before,
+.wkm-qr-ph::after {
+  /* 二维码的定位方块 */
+  content: '';
+  position: absolute;
+  top: 5px;
+  width: 15px;
+  height: 15px;
+  border: 3px solid var(--ink-2);
+  background: var(--sheet);
+}
+.wkm-qr-ph::before {
+  left: 5px;
+}
+.wkm-qr-ph::after {
+  right: 5px;
+}
+
+/* ── 04 B 端后台 · 大屏 + 模块 ── */
+.wk-dash {
+  display: grid;
+  gap: var(--sp-9);
+}
+.wkd-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 22%) minmax(0, 1fr);
+  gap: var(--sp-6);
+  align-items: start;
+}
+.wkd-main {
+  display: grid;
+  gap: var(--sp-4);
+}
+.wkd-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wkd-screen {
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+}
+.wkd-panel img {
+  width: 100%;
+  height: auto;
+}
+.wkd-ph {
+  display: flex;
+  aspect-ratio: 16 / 9.5;
+}
+.wkd-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 16%;
+  padding: 16px 12px;
+  border-right: 1px solid var(--rule-soft);
+}
+.wkd-side i {
+  height: 6px;
+  background: var(--rule-soft);
+}
+.wkd-side i:first-child {
+  width: 70%;
+  height: 14px;
+  margin-bottom: 8px;
+  background: var(--rule);
+}
+.wkd-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+.wkd-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  height: 22%;
+}
+.wkd-stats i {
+  position: relative;
+  border: 1px solid var(--rule-soft);
+}
+.wkd-stats i::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: 40%;
+  height: 10px;
+  background: var(--rule-soft);
+}
+.wkd-split {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+}
+.wkd-chart {
+  border: 1px solid var(--rule-soft);
+  padding: 14px;
+}
+.wkd-chart svg {
+  width: 100%;
+  height: 100%;
+}
+.wkd-chart polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.wkd-table {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--rule-soft);
+}
+.wkd-table i {
+  height: 6px;
+  background: var(--rule-soft);
+}
+.wkd-table i:nth-child(odd) {
+  width: 80%;
+}
+
+/* ── 05 交互动效 · 循环播放墙（12 短视频的竖屏卡也用这里的播放钮） ── */
+.wk-motion {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: clamp(160px, 15vw, 220px);
+  gap: var(--sp-4);
+}
+.wkv-tile {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+.wkv-tile.tall {
+  grid-row: span 2;
+}
+.wkv-tile video,
+.wkv-tile img,
+.wkv-link {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wkv-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding-left: 3px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--sheet);
+  font-size: 13px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity var(--dur-s) var(--ease-out);
+}
+[data-wk-play]:hover .wkv-play {
+  opacity: 0;
+}
+.wkv-tile figcaption,
+.wkt-clip figcaption {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-sm);
+  color: var(--sheet);
+}
+.wkv-tile figcaption a,
+.wkt-clip figcaption a {
+  padding: 2px 8px;
+  background: color-mix(in oklab, var(--ink) 60%, transparent);
+  color: var(--sheet);
+}
+.wkv-tile.is-ph,
+.wkt-clip.is-ph {
+  outline: 1px dashed var(--rule-soft);
+  outline-offset: -1px;
+  background: transparent;
+}
+.wkv-tile.is-ph .wk-dots,
+.wkt-clip.is-ph .wk-dots {
+  position: absolute;
+  inset: 0;
+}
+.is-ph .wkv-play,
+.is-ph figcaption {
+  color: var(--muted);
+}
+
+/* ── 06 Logo/VI · 标志板 ── */
+.wk-plates {
+  display: grid;
+  gap: var(--sp-9);
+}
+.wkp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 22%);
+  gap: var(--sp-6);
+  align-items: end;
+}
+.wkp-board {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 12px;
+  aspect-ratio: 16 / 9;
+}
+.wkp-plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--rule-soft);
+  background: var(--sheet);
+}
+.wkp-main {
+  grid-row: span 2;
+}
+.wkp-plate img {
+  width: auto;
+  height: auto;
+  max-width: 56%;
+  max-height: 56%;
+  object-fit: contain;
+}
+.wkp-main img {
+  max-width: 50%;
+  max-height: 50%;
+}
+.wkp-app img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+}
+.wkp-plate figcaption {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  color: var(--muted);
+}
+/* 反白：深色底板，标志变白 */
+.wkp-dark {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.wkp-dark figcaption {
+  color: color-mix(in oklab, var(--sheet) 70%, transparent);
+}
+.wkp-invert {
+  filter: brightness(0) invert(1);
+}
+.wkp-swatches {
+  display: flex;
+  gap: 6px;
+  width: 78%;
+  height: 54%;
+}
+.wkp-swatches span {
+  flex: 1;
+  background: var(--sw);
+}
+.is-ph .wkp-swatches span,
+.wkp-swatches .is-empty {
+  outline: 1px dashed var(--rule-soft);
+  outline-offset: -1px;
+  background: none;
+}
+.is-ph .wkp-swatches .ph1 {
+  background: var(--accent);
+  outline: none;
+}
+/* 骨架里的示意标志：一圆一方 */
+.wkp-mark {
+  position: relative;
+  width: 34%;
+  aspect-ratio: 1;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+}
+.wkp-main .wkp-mark {
+  width: 30%;
+}
+.wkp-mark::after {
+  content: '';
+  position: absolute;
+  top: 20%;
+  left: 48%;
+  width: 62%;
+  height: 62%;
+  background: var(--rule-soft);
+}
+.wkp-dark .wkp-mark {
+  border-color: color-mix(in oklab, var(--sheet) 60%, transparent);
+}
+.wkp-dark .wkp-mark::after {
+  background: color-mix(in oklab, var(--sheet) 30%, transparent);
+}
+/* 制图：标志上叠十字辅助线和外接圆 */
+.wkp-grid::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 70%;
+  aspect-ratio: 1;
+  border: 1px dashed var(--rule);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.wkp-guides,
+.wkp-guides::after {
+  position: absolute;
+  background: var(--rule-soft);
+}
+.wkp-guides {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+}
+.wkp-guides::after {
+  content: '';
+  top: 50%;
+  left: -100vw;
+  right: -100vw;
+  height: 1px;
+}
+.wkp-grid {
+  overflow: hidden;
+}
+.wkp-card {
+  width: 52%;
+  aspect-ratio: 90 / 54;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+  transform: rotate(-6deg);
+}
+
+/* ── 07 海报 · 展墙 ── */
+.wkw-rail {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-6);
+  overflow-x: auto;
+  padding: var(--sp-5) 0 var(--sp-6);
+  border-bottom: 1px solid var(--rule);
+  scrollbar-width: thin;
+}
+.wkw-poster {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 10px;
+}
+/* 上下略错落，像挂在墙上 */
+.wkw-poster:nth-child(3n + 2) {
+  margin-top: 28px;
+}
+.wkw-poster:nth-child(3n) {
+  margin-top: 12px;
+}
+.wkw-poster img,
+.wkw-blank {
+  display: block;
+  width: auto;
+  height: clamp(260px, 30vw, 420px);
+}
+.wkw-blank {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  aspect-ratio: 2 / 3;
+  padding: 14px;
+  border: 1px solid var(--rule-soft);
+  background: var(--sheet);
+}
+.wkw-blank i {
+  width: 70%;
+  height: 10%;
+  background: var(--rule-soft);
+}
+.wkw-blank b {
+  flex: 1;
+}
+.wkw-blank[data-v='1'] {
+  flex-direction: column-reverse;
+}
+.wkw-blank[data-v='2'] i {
+  width: 40%;
+  height: 18%;
+  background: var(--accent);
+}
+.wkw-poster figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+/* ── 08 名片与物料 · 平铺桌面 ── */
+.wk-flat {
+  display: grid;
+  gap: var(--sp-9);
+}
+.wkf-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 26%);
+  gap: var(--sp-6);
+  align-items: start;
+}
+.wkf-desk {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+.wkf-desk img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wkf-side {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-5);
+}
+.wkf-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* 名片正反面：鼠标移上去换成反面 */
+.wkf-flip {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+}
+.wkf-flip img {
+  width: 100%;
+  aspect-ratio: 90 / 54;
+  object-fit: cover;
+  transition: opacity var(--dur-m) var(--ease-out);
+}
+.wkf-back {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+.wkf-flip:hover .wkf-back {
+  opacity: 1;
+}
+.wkf-desk-ph span {
+  position: absolute;
+  display: block;
+  border: 1px solid var(--rule-soft);
+  background: var(--sheet);
+}
+.wkf-sheet {
+  top: 10%;
+  left: 9%;
+  width: 30%;
+  aspect-ratio: 210 / 297;
+  transform: rotate(-4deg);
+}
+.wkf-sheet::before {
+  content: '';
+  position: absolute;
+  top: 12%;
+  left: 14%;
+  right: 30%;
+  height: 6px;
+  background: var(--rule-soft);
+  box-shadow:
+    0 18px 0 var(--rule-soft),
+    0 30px 0 var(--rule-soft),
+    0 42px 0 var(--rule-soft);
+}
+.wkf-card.a {
+  top: 14%;
+  left: 46%;
+  width: 26%;
+  aspect-ratio: 90 / 54;
+  transform: rotate(7deg);
+}
+.wkf-card.b {
+  top: 44%;
+  left: 54%;
+  width: 26%;
+  aspect-ratio: 90 / 54;
+  border-color: var(--accent);
+  background: var(--accent);
+  transform: rotate(-3deg);
+}
+.wkf-env {
+  top: 64%;
+  left: 20%;
+  width: 32%;
+  aspect-ratio: 220 / 110;
+  transform: rotate(3deg);
+}
+.wkf-tag {
+  top: 68%;
+  left: 78%;
+  width: 9%;
+  aspect-ratio: 1 / 2;
+  transform: rotate(-12deg);
+}
+
+/* ── 09 包装设计 · 棚拍 + 刀版 ── */
+.wk-pack {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--sp-8) var(--sp-6);
+}
+.wkk-card {
+  display: grid;
+  gap: 12px;
+}
+.wkk-stage {
+  --bd: var(--paper-deep);
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--bd);
+}
+.wkk-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.wkk-thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.wkk-thumbs figure {
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+.wkk-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wkk-thumbs .wkk-die {
+  display: grid;
+  place-items: center;
+  outline: 1px dashed var(--rule);
+  outline-offset: -1px;
+  background: transparent;
+}
+.wkk-die img {
+  padding: 6px;
+  object-fit: contain;
+}
+.wkk-die svg {
+  width: 70%;
+}
+.wkk-die path {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 1.5;
+}
+.is-ph .wkk-thumbs figure:not(.wkk-die) {
+  outline: 1px dashed var(--rule-soft);
+  outline-offset: -1px;
+  background: transparent;
+}
+.wkk-stage-ph {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8%;
+  padding-bottom: 16%;
+}
+.wkk-stage-ph.v1 {
+  --bd: color-mix(in oklab, var(--accent) 14%, var(--paper));
+}
+.wkk-box {
+  position: relative;
+  width: 30%;
+  aspect-ratio: 3 / 4;
+  border: 1px solid var(--rule-soft);
+  background: var(--sheet);
+}
+.wkk-box::before {
+  /* 盒子顶面 */
+  content: '';
+  position: absolute;
+  top: -12%;
+  left: -1px;
+  right: -1px;
+  height: 12%;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper);
+  transform: skewX(-30deg);
+  transform-origin: bottom;
+}
+.wkk-bottle {
+  position: relative;
+  width: 14%;
+  aspect-ratio: 1 / 3;
+  border: 1px solid var(--rule-soft);
+  border-radius: 40% 40% 6px 6px / 18% 18% 6px 6px;
+  background: var(--sheet);
+}
+.wkk-bottle::before {
+  /* 瓶盖 */
+  content: '';
+  position: absolute;
+  top: -14%;
+  left: 32%;
+  right: 32%;
+  height: 14%;
+  background: var(--rule);
+}
+
+/* ── 10 插画 · 瀑布流（按原比例，不裁切） ── */
+.wk-masonry {
+  columns: 3 240px;
+  column-gap: var(--sp-5);
+}
+.wki-item {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 var(--sp-5);
+  break-inside: avoid;
+}
+.wki-item img {
+  width: 100%;
+  height: auto;
+}
+.wki-item figcaption {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.wki-item.is-ph span {
+  position: relative;
+  display: block;
+  outline: 1px dashed var(--rule-soft);
+  outline-offset: -1px;
+}
+.wki-item.is-ph b {
+  position: absolute;
+  inset: 0;
+}
+
+/* ── 11 门店视觉 · 全景 + 触点 ── */
+.wk-pano {
+  display: grid;
+  gap: var(--sp-9);
+}
+.wkr-row {
+  display: grid;
+  gap: var(--sp-5);
+}
+.wkr-compare,
+.wkr-wide {
+  position: relative;
+  aspect-ratio: 21 / 9;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+.wkr-compare img,
+.wkr-wide img,
+.wkr-ph .wkr-after,
+.wkr-ph .wkr-before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 改造前那张只显示把手左边的部分 */
+.wkr-before {
+  clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+}
+.wkr-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 1px;
+  background: var(--sheet);
+  pointer-events: none;
+}
+.wkr-handle::after {
+  content: '⇆';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--sheet);
+  font-size: 14px;
+  color: var(--ink);
+  transform: translate(-50%, -50%);
+}
+.wkr-compare input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.wkr-l,
+.wkr-r {
+  position: absolute;
+  top: 12px;
+  background: var(--sheet);
+  pointer-events: none;
+}
+.wkr-l {
+  left: 12px;
+}
+.wkr-r {
+  right: 12px;
+}
+.wkr-ph .wkr-after {
+  background-color: color-mix(in oklab, var(--accent) 10%, transparent);
+}
+.wkr-ph .wkr-before {
+  background: var(--paper-deep);
+}
+.wkr-ph .wkr-handle {
+  background: var(--rule);
+}
+.wkr-foot {
+  display: grid;
+  grid-template-columns: minmax(180px, 22%) minmax(0, 1fr);
+  gap: var(--sp-6);
+  align-items: start;
+}
+.wkr-points {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.wkr-points figure {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+}
+.wkr-points img,
+.wkr-points .wk-dots {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.wkr-points .wk-dots {
+  outline: 1px dashed var(--rule-soft);
+  outline-offset: -1px;
+}
+
+/* ── 12 短视频与 IP · 角色 + 竖屏 ── */
+.wk-reel {
+  display: grid;
+  gap: var(--sp-8);
+}
+.wkt-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-6);
+  align-items: end;
+  padding: var(--sp-5);
+  border: 1px solid var(--rule-soft);
+  background: var(--sheet);
+}
+.wkt-views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-5);
+}
+.wkt-views figure {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.wkt-views img {
+  width: auto;
+  height: 220px;
+}
+.wkt-fig {
+  width: 90px;
+  height: 135px;
+}
+.wkt-fig ellipse,
+.wkt-fig rect {
+  fill: color-mix(in oklab, var(--accent) 12%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.wkt-faces {
+  display: grid;
+  grid-template-columns: repeat(4, 40px);
+  justify-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.wkt-faces .t-label {
+  grid-column: 1 / -1;
+}
+.face {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+}
+.face::before {
+  /* 眼睛 */
+  content: '';
+  position: absolute;
+  top: 40%;
+  left: 30%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 11px 0 0 var(--accent);
+}
+.face.f1::before {
+  height: 1.5px;
+  border-radius: 0;
+}
+.face.f2::after,
+.face.f3::after {
+  /* 嘴 */
+  content: '';
+  position: absolute;
+  top: 60%;
+  left: 38%;
+  width: 24%;
+  height: 5px;
+  border-bottom: 1.5px solid var(--accent);
+  border-radius: 0 0 50% 50%;
+}
+.face.f3::after {
+  height: 6px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+}
+.wkt-strip {
+  display: flex;
+  gap: var(--sp-4);
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+}
+.wkt-clip {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(150px, 15vw, 210px);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+.wkt-clip video,
+.wkt-clip img,
+.wkt-clip .wkv-link {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── 手机 ── */
+@media (max-width: 767px) {
+  .wks-row,
+  .wkb-row,
+  .wkb-row:nth-child(even),
+  .wkd-row,
+  .wkp-row,
+  .wkf-row,
+  .wkr-foot,
+  .wkt-sheet {
+    grid-template-columns: 1fr;
+    gap: var(--sp-5);
+  }
+  .wkb-row:nth-child(even) .wkb-stage {
+    order: 0;
+  }
+  .wk-phone {
+    width: 150px;
+    border-radius: 22px;
+  }
+  .wk-mini {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-6) var(--sp-4);
+  }
+  .wkm-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .wk-motion {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 150px;
+  }
+  .wkp-board {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: none;
+    aspect-ratio: auto;
+  }
+  .wkp-main {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .wkp-plate:not(.wkp-main) {
+    aspect-ratio: 1;
+  }
+  .wkw-poster img,
+  .wkw-blank {
+    height: 300px;
+  }
+  .wk-masonry {
+    columns: 2;
+    column-gap: 12px;
+  }
+  .wki-item {
+    margin-bottom: 12px;
+  }
+  .wkr-compare,
+  .wkr-wide {
+    aspect-ratio: 4 / 3;
+  }
+  .wkr-points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wkt-views img {
+    height: 160px;
+  }
+  /* 空骨架在手机上只留一组，免得一屏全是空框 */
+  .cs-skeleton .wks-row.is-ph + .wks-row.is-ph,
+  .cs-skeleton .wkk-card.is-ph + .wkk-card.is-ph,
+  .cs-skeleton .wkm-card.is-ph:nth-child(3) {
+    display: none;
+  }
+}

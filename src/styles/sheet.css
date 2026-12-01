@@ -1,3 +1,4 @@
+@import './works.css';
 /* ─────────────────────────────────────────────────────────────
    分类子页（“从封面长出的那张纸”）
    首页的浮层和独立的 /work/<分类>/ 页面共用这套样式，
@@ -212,7 +213,7 @@
   color: var(--ink-2);
 }
 
-/* 还没有作品：说明 + 微信名片 + 三个空位 */
+/* 还没有作品：说明 + 微信名片 + 这个分类的布局骨架（骨架样式在 works.css） */
 .cs-empty {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -229,29 +230,6 @@
   margin-top: var(--sp-4);
   color: var(--ink-2);
 }
-.cs-ghosts {
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: var(--sp-5);
-}
-.cs-ghost {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  outline: 1px dashed var(--rule-soft);
-  outline-offset: -1px;
-  /* 淡淡的网点铺底，和全站的半调语言一致 */
-  background-image: radial-gradient(circle, var(--rule-soft) 0 30%, transparent 34%);
-  background-size: 7px 7px;
-}
-.cs-ghost .t-mono {
-  position: absolute;
-  left: 12px;
-  bottom: 10px;
-  font-size: var(--fs-label);
-  letter-spacing: 0.08em;
-  color: var(--muted);
-}
-
 /* 独立页面：脚本就绪前先把要升起的文字和主图藏好，避免闪一下 */
 .cs-page:not(.is-ready) [data-rise] {
   transform: translateY(110%);
@@ -285,14 +263,6 @@
   .cs-empty {
     grid-template-columns: 1fr;
     gap: var(--sp-6);
-  }
-  .cs-ghosts {
-    grid-template-columns: 1fr;
-    margin-top: 0;
-  }
-  /* 手机上只留一个空位，免得一屏全是空框 */
-  .cs-ghost + .cs-ghost {
-    display: none;
   }
   .cs-brand i {
     width: 22px;

@@ -1,0 +1,66 @@
+---
+// 08 名片与物料 · 平铺桌面：俯拍平铺的一整套物料（封面图）；旁边标出规格和工艺；
+// 名片正反面（更多图片第 1、2 张）鼠标移上去翻面
+import Img from '@/components/Img.astro';
+import type { CategoryWithCases } from '@/lib/cases';
+import WorkMeta from './WorkMeta.astro';
+import { phNo } from './util';
+
+interface Props {
+  category: CategoryWithCases;
+}
+const { category: c } = Astro.props;
+---
+
+<div class="wk wk-flat">
+  {
+    c.cases.length
+      ? c.cases.map((entry) => {
+          const d = entry.data;
+          const [front, back] = d.gallery ?? [];
+          return (
+            <article class="wkf-row">
+              <div class="wkf-desk" data-zoomable>
+                {d.cover && <Img src={d.cover} alt={d.title} widths={[800, 1400]} sizes="(max-width: 767px) 92vw, 58vw" />}
+              </div>
+              <aside class="wkf-side">
+                <WorkMeta entry={entry} />
+                {d.specs?.length && (
+                  <ul class="wkf-specs">
+                    {d.specs.map((s) => (
+                      <li class="wk-chip">{s}</li>
+                    ))}
+                  </ul>
+                )}
+                {front && (
+                  <div class:list={['wkf-flip', { 'has-back': !!back }]}>
+                    <Img src={front.src} alt={front.caption ?? '正面'} class="wkf-front" widths={[320, 640]} sizes="220px" />
+                    {back && <Img src={back.src} alt={back.caption ?? '反面'} class="wkf-back" widths={[320, 640]} sizes="220px" />}
+                    {back && <span class="t-label">移上去看反面</span>}
+                  </div>
+                )}
+              </aside>
+            </article>
+          );
+        })
+      : [0].map((i) => (
+          <article class="wkf-row is-ph">
+            <div class="wkf-desk wkf-desk-ph" aria-hidden="true">
+              <span class="wkf-sheet" />
+              <span class="wkf-card a" />
+              <span class="wkf-card b" />
+              <span class="wkf-env" />
+              <span class="wkf-tag" />
+            </div>
+            <aside class="wkf-side">
+              <WorkMeta no={phNo(c.no, i)} />
+              <ul class="wkf-specs">
+                <li class="wk-chip">[尺寸]</li>
+                <li class="wk-chip">[纸张]</li>
+                <li class="wk-chip">[工艺]</li>
+              </ul>
+            </aside>
+          </article>
+        ))
+  }
+</div>

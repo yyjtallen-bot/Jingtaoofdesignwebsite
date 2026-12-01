@@ -1,0 +1,56 @@
+---
+// 05 交互动效 · 循环播放墙：视频拼成墙，静音循环，鼠标移上去播放（手机上点一下播放）
+// 素材：视频（mp4 直接播放；B 站等外链则点开新窗口），封面图当视频的首帧
+import type { CategoryWithCases } from '@/lib/cases';
+import { caseUrl } from '@/lib/cases';
+import { imgUrl, isVideoFile, phNo, videoSrc } from './util';
+
+interface Props {
+  category: CategoryWithCases;
+}
+const { category: c } = Astro.props;
+const tiles = await Promise.all(
+  c.cases.map(async (entry) => ({
+    entry,
+    src: videoSrc(entry.data.video),
+    poster: await imgUrl(entry.data.cover, 900),
+  })),
+);
+// 墙面节奏：第 1、4、7… 个占两行（竖长），其余一行
+const tall = (i: number) => i % 3 === 0;
+---
+
+<div class="wk wk-motion">
+  {
+    tiles.length
+      ? tiles.map(({ entry, src, poster }, i) => (
+          <figure class:list={['wkv-tile', { tall: tall(i) }]} data-wk-play={src && isVideoFile(src) ? '' : undefined}>
+            {src && isVideoFile(src) ? (
+              <video src={src} poster={poster} muted loop playsinline preload="metadata" />
+            ) : (
+              <a class="wkv-link" href={src ?? caseUrl(entry)} target={src ? '_blank' : undefined} rel={src ? 'noopener' : undefined}>
+                {poster && <img src={poster} alt="" loading="lazy" />}
+              </a>
+            )}
+            <span class="wkv-play" aria-hidden="true">
+              ▶
+            </span>
+            <figcaption>
+              <a href={caseUrl(entry)}>{entry.data.title}</a>
+              <span class="t-mono">{entry.data.year}</span>
+            </figcaption>
+          </figure>
+        ))
+      : [0, 1, 2, 3, 4].map((i) => (
+          <figure class:list={['wkv-tile', 'is-ph', { tall: tall(i) }]}>
+            <b class="wk-dots" />
+            <span class="wkv-play" aria-hidden="true">
+              ▶
+            </span>
+            <figcaption>
+              <span class="wk-no t-mono">{phNo(c.no, i)}</span>
+            </figcaption>
+          </figure>
+        ))
+  }
+</div>

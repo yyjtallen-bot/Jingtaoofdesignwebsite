@@ -1,0 +1,90 @@
+---
+// 04 B 端后台 · 大屏 + 模块：整屏截图看信息密度；更多图片的说明（如 数据看板 / 列表 / 表单 / 组件库）变成切换按钮
+import Img from '@/components/Img.astro';
+import type { CategoryWithCases } from '@/lib/cases';
+import WorkMeta from './WorkMeta.astro';
+import { phNo, shots } from './util';
+
+interface Props {
+  category: CategoryWithCases;
+}
+const { category: c } = Astro.props;
+const phTabs = ['数据看板', '列表', '表单', '组件库'];
+---
+
+<div class="wk wk-dash">
+  {
+    c.cases.length
+      ? c.cases.map((entry) => {
+          const list = shots(entry);
+          return (
+            <article class="wkd-row" data-wk-tabs>
+              <WorkMeta entry={entry} />
+              <div class="wkd-main">
+                {list.length > 1 && (
+                  <div class="wkd-tabs" role="tablist">
+                    {list.map((s, k) => (
+                      <button type="button" class="wk-chip" role="tab" aria-selected={k === 0 ? 'true' : 'false'} data-wk-tab={k}>
+                        {s.caption || `模块 ${k + 1}`}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div class="wkd-screen" data-zoomable>
+                  {list.map((s, k) => (
+                    <div class="wkd-panel" data-wk-panel={k} hidden={k !== 0}>
+                      <Img src={s.src} alt={s.caption ?? entry.data.title} widths={[900, 1600]} sizes="(max-width: 767px) 92vw, 64vw" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </article>
+          );
+        })
+      : [0].map((i) => (
+          <article class="wkd-row is-ph">
+            <WorkMeta no={phNo(c.no, i)} />
+            <div class="wkd-main">
+              <div class="wkd-tabs">
+                {phTabs.map((t, k) => (
+                  <span class="wk-chip" aria-selected={k === 0 ? 'true' : 'false'}>
+                    {t}
+                  </span>
+                ))}
+              </div>
+              <div class="wkd-screen wkd-ph" aria-hidden="true">
+                <div class="wkd-side">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </div>
+                <div class="wkd-body">
+                  <div class="wkd-stats">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                  <div class="wkd-split">
+                    <div class="wkd-chart">
+                      <svg viewBox="0 0 100 40" preserveAspectRatio="none">
+                        <polyline points="0,34 12,28 24,30 36,18 48,22 60,12 72,16 84,6 100,10" />
+                      </svg>
+                    </div>
+                    <div class="wkd-table">
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))
+  }
+</div>

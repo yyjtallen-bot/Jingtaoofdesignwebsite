@@ -2,12 +2,12 @@
 // 分类子页的内容：独立页面 /work/<分类>/ 直接渲染它；
 // 首页点开封面时，浮层会取这个页面里 [data-sheet-content] 的部分塞进来。
 // 样式在 src/styles/sheet.css（全局），这里不要写组件作用域样式。
-// 还没有作品的分类：显示“整理中”说明 + 微信名片（文字在 src/data/categories.ts 的 emptyState）。
+// 作品区按分类换布局（src/components/works/）；还没有作品的分类：显示“整理中”说明 + 微信名片 + 这个分类的布局骨架。
 import CoverArt from '@/components/shelf/CoverArt.astro';
 import WechatCard from '@/components/contact/WechatCard.astro';
 import { emptyState } from '@/data/categories';
 import type { CategoryWithCases } from '@/lib/cases';
-import CaseCard from './CaseCard.astro';
+import Works from '@/components/works/Works.astro';
 
 interface Props {
   category: CategoryWithCases;
@@ -63,21 +63,13 @@ const count = String(c.count).padStart(2, '0');
           <div class="cs-empty-wx">
             <WechatCard compact />
           </div>
-          {/* 三个空位，提示这里将来是作品网格 */}
-          <ul class="cs-grid cs-ghosts" aria-hidden="true">
-            {[1, 2, 3].map((n) => (
-              <li class="cs-ghost">
-                <span class="t-mono">{`${c.no}-${String(n).padStart(2, '0')}`}</span>
-              </li>
-            ))}
-          </ul>
+          {/* 这个分类将来的作品布局（空骨架），让客户知道这里会放什么 */}
+          <div class="cs-skeleton">
+            <Works category={c} />
+          </div>
         </div>
       ) : (
-        <ul class="cs-grid">
-          {c.cases.map((entry) => (
-            <CaseCard entry={entry} />
-          ))}
-        </ul>
+        <Works category={c} />
       )
     }
   </section>

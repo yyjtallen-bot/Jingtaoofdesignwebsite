@@ -1,0 +1,97 @@
+---
+// 12 短视频与 IP · 角色 + 竖屏：
+//   有「更多图片」的案例 = IP 角色设定（三视图、表情，按顺序排成一行，说明写 正面 / 侧面 / 背面…）
+//   有「视频」的案例 = 一排竖屏视频，静音循环，鼠标移上去播放（B 站等外链点开新窗口）
+import Img from '@/components/Img.astro';
+import { caseUrl, type CategoryWithCases } from '@/lib/cases';
+import WorkMeta from './WorkMeta.astro';
+import { imgUrl, isVideoFile, phNo, videoSrc } from './util';
+
+interface Props {
+  category: CategoryWithCases;
+}
+const { category: c } = Astro.props;
+const sheets = c.cases.filter((e) => e.data.gallery?.length);
+const clips = await Promise.all(
+  c.cases
+    .filter((e) => e.data.video || (!e.data.gallery?.length && e.data.cover))
+    .map(async (entry) => ({ entry, src: videoSrc(entry.data.video), poster: await imgUrl(entry.data.cover, 600) })),
+);
+const empty = c.cases.length === 0;
+---
+
+<div class="wk wk-reel">
+  {
+    empty ? (
+      <>
+        <article class="wkt-sheet is-ph" aria-hidden="true">
+          <div class="wkt-views">
+            {['正面', '侧面', '背面'].map((v, k) => (
+              <figure>
+                <svg viewBox="0 0 60 90" class={`wkt-fig f${k}`}>
+                  <ellipse cx="30" cy="24" rx={k === 1 ? 14 : 17} ry="17" />
+                  <rect x={k === 1 ? 21 : 17} y="44" width={k === 1 ? 18 : 26} height="34" rx="11" />
+                </svg>
+                <figcaption class="t-label">{v}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div class="wkt-faces">
+            {[0, 1, 2, 3].map((k) => (
+              <span class={`face f${k}`} />
+            ))}
+            <span class="t-label">表情</span>
+          </div>
+        </article>
+        <div class="wkt-strip">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <figure class="wkt-clip is-ph" aria-hidden="true">
+              <b class="wk-dots" />
+              <span class="wkv-play">▶</span>
+              <figcaption>
+                <span class="wk-no t-mono">{phNo(c.no, i)}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </>
+    ) : (
+      <>
+        {sheets.map((entry) => (
+          <article class="wkt-sheet">
+            <div class="wkt-views" data-zoomable>
+              {entry.data.gallery!.map((g) => (
+                <figure>
+                  <Img src={g.src} alt={g.caption ?? entry.data.title} widths={[300, 600]} sizes="200px" />
+                  {g.caption && <figcaption class="t-label">{g.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+            <WorkMeta entry={entry} compact />
+          </article>
+        ))}
+        {clips.length > 0 && (
+          <div class="wkt-strip">
+            {clips.map(({ entry, src, poster }) => (
+              <figure class="wkt-clip" data-wk-play={src && isVideoFile(src) ? '' : undefined}>
+                {src && isVideoFile(src) ? (
+                  <video src={src} poster={poster} muted loop playsinline preload="metadata" />
+                ) : (
+                  <a class="wkv-link" href={src ?? caseUrl(entry)} target={src ? '_blank' : undefined} rel={src ? 'noopener' : undefined}>
+                    {poster && <img src={poster} alt="" loading="lazy" />}
+                  </a>
+                )}
+                <span class="wkv-play" aria-hidden="true">
+                  ▶
+                </span>
+                <figcaption>
+                  <a href={caseUrl(entry)}>{entry.data.title}</a>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+      </>
+    )
+  }
+</div>

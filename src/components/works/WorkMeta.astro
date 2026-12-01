@@ -1,0 +1,42 @@
+---
+// 作品区里一个案例的文字：年份 · 类型 / 标题 / 摘要 / 查看案例。空骨架时显示编号和占位线。
+import { caseUrl, type Case } from '@/lib/cases';
+
+interface Props {
+  entry?: Case;
+  /** 骨架编号（entry 为空时用） */
+  no?: string;
+  /** 精简：只要标题和年份 */
+  compact?: boolean;
+}
+const { entry, no, compact = false } = Astro.props;
+const d = entry?.data;
+---
+
+{
+  d && entry ? (
+    <div class:list={['wk-meta', { compact }]}>
+      <p class="wk-label t-label">
+        <span class="t-mono">{d.year}</span>
+        <span>{d.type}</span>
+      </p>
+      <h3 class="wk-title">
+        <a href={caseUrl(entry)} data-cursor="open" data-cursor-label="查看">
+          {d.title}
+        </a>
+      </h3>
+      {!compact && d.summary && <p class="wk-sum">{d.summary}</p>}
+      {!compact && (
+        <a class="wk-more t-label" href={caseUrl(entry)}>
+          查看案例 <span aria-hidden="true">→</span>
+        </a>
+      )}
+    </div>
+  ) : (
+    <div class:list={['wk-meta', 'is-ph', { compact }]}>
+      <span class="wk-no t-mono">{no}</span>
+      <i class="wk-bar" />
+      {!compact && <i class="wk-bar short" />}
+    </div>
+  )
+}

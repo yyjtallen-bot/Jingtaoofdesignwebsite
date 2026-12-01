@@ -1,0 +1,68 @@
+---
+// 09 包装设计 · 棚拍 + 刀版：每款一张纯色背景的棚拍大图（封面图），下面是各角度和刀版图
+// 素材：棚拍背景色（色号）；更多图片 = 各角度，说明里写「刀版」的那张当刀版图
+import Img from '@/components/Img.astro';
+import type { CategoryWithCases } from '@/lib/cases';
+import WorkMeta from './WorkMeta.astro';
+import { phNo } from './util';
+
+interface Props {
+  category: CategoryWithCases;
+}
+const { category: c } = Astro.props;
+const okColor = (s?: string) => !!s && (/^#?[0-9a-f]{3,8}$/i.test(s.trim()) || /^(rgb|hsl|oklch)\(/i.test(s.trim()));
+const norm = (s: string) => (s.trim().startsWith('#') || /\(/.test(s) ? s.trim() : `#${s.trim()}`);
+---
+
+<div class="wk wk-pack">
+  {
+    c.cases.length
+      ? c.cases.map((entry) => {
+          const d = entry.data;
+          const g = d.gallery ?? [];
+          const angles = g.filter((x) => !/刀版/.test(x.caption ?? ''));
+          const dieline = g.find((x) => /刀版/.test(x.caption ?? ''));
+          return (
+            <article class="wkk-card">
+              <div class="wkk-stage" style={okColor(d.backdrop) ? `--bd:${norm(d.backdrop!)}` : undefined} data-zoomable>
+                {d.cover && <Img src={d.cover} alt={d.title} widths={[600, 1100]} sizes="(max-width: 767px) 92vw, 40vw" />}
+              </div>
+              {(angles.length > 0 || dieline) && (
+                <div class="wkk-thumbs" data-zoomable>
+                  {angles.slice(0, 3).map((a) => (
+                    <figure>
+                      <Img src={a.src} alt={a.caption ?? d.title} widths={[240]} sizes="100px" />
+                    </figure>
+                  ))}
+                  {dieline && (
+                    <figure class="wkk-die">
+                      <Img src={dieline.src} alt={`${d.title} 刀版`} widths={[240]} sizes="100px" />
+                    </figure>
+                  )}
+                </div>
+              )}
+              <WorkMeta entry={entry} compact />
+            </article>
+          );
+        })
+      : [0, 1].map((i) => (
+          <article class="wkk-card is-ph">
+            <div class:list={['wkk-stage', 'wkk-stage-ph', `v${i}`]} aria-hidden="true">
+              <span class="wkk-box" />
+              <span class="wkk-bottle" />
+            </div>
+            <div class="wkk-thumbs" aria-hidden="true">
+              <figure />
+              <figure />
+              <figure />
+              <figure class="wkk-die">
+                <svg viewBox="0 0 40 30">
+                  <path d="M14 2h12v8h12v8H26v10H14V18H2v-8h12z" />
+                </svg>
+              </figure>
+            </div>
+            <WorkMeta no={phNo(c.no, i)} compact />
+          </article>
+        ))
+  }
+</div>

@@ -1,0 +1,42 @@
+---
+// 10 插画 · 瀑布流：按原比例排成三列（手机两列），不裁切；文字极少，点开看大图
+// 图片：封面图（就是作品本身）；更多图片也会一起排进来
+import Img from '@/components/Img.astro';
+import { caseUrl, type CategoryWithCases } from '@/lib/cases';
+import { phNo } from './util';
+
+interface Props {
+  category: CategoryWithCases;
+}
+const { category: c } = Astro.props;
+const items = c.cases.flatMap((entry) => [
+  ...(entry.data.cover ? [{ entry, src: entry.data.cover, caption: entry.data.title }] : []),
+  ...(entry.data.gallery ?? []).map((g) => ({ entry, src: g.src, caption: g.caption ?? entry.data.title })),
+]);
+// 骨架的高度节奏（宽:高）
+const phRatios = ['4/5', '4/3', '1/1', '16/10', '3/4', '4/3'];
+---
+
+<div class="wk wk-masonry" data-zoomable={items.length ? '' : undefined}>
+  {
+    items.length
+      ? items.map(({ entry, src, caption }) => (
+          <figure class="wki-item">
+            <Img src={src} alt={caption} widths={[480, 900]} sizes="(max-width: 767px) 46vw, 30vw" />
+            <figcaption>
+              <a href={caseUrl(entry)}>{caption}</a>
+            </figcaption>
+          </figure>
+        ))
+      : phRatios.map((r, i) => (
+          <figure class="wki-item is-ph" aria-hidden="true">
+            <span style={`aspect-ratio:${r}`}>
+              <b class="wk-dots" />
+            </span>
+            <figcaption>
+              <span class="wk-no t-mono">{phNo(c.no, i)}</span>
+            </figcaption>
+          </figure>
+        ))
+  }
+</div>
